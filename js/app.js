@@ -1,7 +1,7 @@
 import { loadWords, LEVELS, TAGS } from './data.js';
 import * as store from './store.js';
 import {
-  buildDeck, buildReviewDeck, deckCounts, stageCounts, markLearn, markPractice, markApply,
+  dueLearning, freshWords, deckCounts, stageCounts, markLearn, markPractice, markApply,
   practicePool, applyPool, distractors, shuffle, STAGES, STAGE_KEYS, PRACTICE_TO_APPLY,
 } from './srs.js';
 import { speak, canSpeak } from './speech.js';
@@ -21,13 +21,19 @@ let notice = '';                // one-off message on the Progress screen, e.g. 
 let installPrompt = null;
 
 const DECK_SIZES = [5, 8, 12, 20];
-// The daily session (about 30 minutes with the default 8 cards) and the quick five-minute one.
+// Every session is planned to about 15 minutes and stopped at 20, however many words are waiting.
+const TARGET_MIN = 15;
+const MAX_MIN = 20;
+const MIN_NEW = 2;              // a few new words even on a busy day, as long as it fits in 20 minutes
+// share: the minutes each part gets first; any time left over then goes to whatever is still waiting.
 const MODES = {
-  full: { practise: 12, apply: 4 },
-  quick: { review: 6, practise: 6, apply: 0 },
-  added: { practise: 0, apply: 0 },
+  full: { practise: 12, apply: 2, target: TARGET_MIN, share: { review: 6, prac: 4.5, apply: 2.5 } },
+  quick: { review: 6, practise: 6, apply: 0, target: 5, share: { review: 2, prac: 3, apply: 0 } },
+  added: { practise: 0, apply: 0, target: TARGET_MIN, share: { review: 0, prac: 0, apply: 0 } },
 };
 const SHELF_DAYS = 14;
+// Rough minutes: a card ~1 min (allowing for a missed one coming back), a question ~45 s, a rewrite ~2.5 min.
+const COST = { learn: 1, prac: 0.75, apply: 2.5 };
 
 // ---------- planning a session ----------
 
@@ -39,20 +45,44 @@ function justAdded() {
   return words.filter((w) => w.added > store.since() && w.added >= from);
 }
 
+// Fill the session in order of what matters most: reviews before they slip, check-ups,
+// practice, a couple of rewrites, then new words with whatever time is left. Anything that
+// doesn't fit waits for tomorrow, so a backlog never makes a session longer.
 function plan(mode) {
   const s = store.settings();
   const m = MODES[mode];
-  const learn = mode === 'quick' ? buildReviewDeck(words, m.review)
-    : mode === 'added' ? justAdded().filter((w) => !store.progressOf(w.id).stage).slice(0, s.deckSize)
-    : buildDeck(words, { level: s.level, tags: s.tags }, s.deckSize);
+  let used = 0;
+  // Take items from a list while they fit within `cap` minutes for this part and the overall budget.
+  const fill = (out, list, cost, limit, cap, budget = m.target) => {
+    for (const x of list.slice(out.length)) {
+      if (out.length >= limit || (out.length + 1) * cost > cap || used + cost > budget) break;
+      out.push(x);
+      used += cost;
+    }
+    return out;
+  };
   const { checkups, practice } = practicePool(words);
-  const prac = [...checkups.map((w) => ({ w, check: true })), ...practice.map((w) => ({ w, check: false }))].slice(0, m.practise);
-  const apply = applyPool(words).slice(0, m.apply);
-  return { learn, prac, apply };
+  const reviews = mode === 'added' ? [] : dueLearning(words);
+  const questions = mode === 'added' ? [] : [...checkups.map((w) => ({ w, check: true })), ...practice.map((w) => ({ w, check: false }))];
+  const rewrites = mode === 'added' ? [] : applyPool(words);
+  const pool = mode === 'added' ? justAdded().filter((w) => !store.progressOf(w.id).stage)
+    : mode === 'full' ? freshWords(words, { level: s.level, tags: s.tags }) : [];
+  const reviewMax = mode === 'quick' ? m.review : Infinity;
+  const review = [], prac = [], apply = [], fresh = [];
+  // First each part gets its share, then reviews, practice and rewrites take any spare time, and new words get what's left.
+  fill(review, reviews, COST.learn, reviewMax, m.share.review);
+  fill(prac, questions, COST.prac, m.practise, m.share.prac);
+  fill(apply, rewrites, COST.apply, m.apply, m.share.apply);
+  fill(review, reviews, COST.learn, reviewMax, Infinity);
+  fill(prac, questions, COST.prac, m.practise, Infinity);
+  fill(apply, rewrites, COST.apply, m.apply, Infinity);
+  fill(fresh, pool, COST.learn, s.deckSize, Infinity);
+  if (mode === 'full' && fresh.length < MIN_NEW) fill(fresh, pool, COST.learn, MIN_NEW, Infinity, MAX_MIN);
+  return { learn: [...review, ...fresh], review: review.length, prac, apply };
 }
 
-// Rough minutes: a card ~1 min, a question ~45 s, a rewrite ~2.5 min.
-const minutes = ({ learn, prac, apply }) => Math.max(1, Math.round(learn.length * 1 + prac.length * 0.75 + apply.length * 2.5));
+const minutes = ({ learn, prac, apply }) =>
+  Math.max(1, Math.min(MAX_MIN, Math.round(learn.length * COST.learn + prac.length * COST.prac + apply.length * COST.apply)));
 
 function toSteps({ learn, prac, apply }) {
   const steps = learn.map((w) => ({ kind: 'learn', id: w.id }));
@@ -71,7 +101,7 @@ function toSteps({ learn, prac, apply }) {
 
 function todayScreen() {
   const s = store.settings();
-  const { due, fresh } = deckCounts(words, { level: s.level, tags: s.tags });
+  const { fresh } = deckCounts(words, { level: s.level, tags: s.tags });
   const full = plan('full');
   const quick = plan('quick');
   const fullN = full.learn.length + full.prac.length + full.apply.length;
@@ -84,7 +114,7 @@ function todayScreen() {
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const dateLine = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const learnDue = Math.min(due, s.deckSize);
+  const learnDue = full.review;
   const learnNew = full.learn.length - learnDue;
   const row = (n, title, note) => `<li class="${n ? '' : 'off'}"><span class="plan-n">${n}</span><span class="plan-l"><b>${title}</b><small>${note}</small></span></li>`;
 
@@ -104,9 +134,9 @@ function todayScreen() {
         ${row(full.prac.length, 'Practise', full.prac.length ? `Fill the gap and pick the word${checks ? ` · ${checks} check-up${checks === 1 ? '' : 's'}` : ''}` : 'Words you remember come back here the next day')}
         ${row(full.apply.length, 'Apply', full.apply.length ? 'Rewrite plain sentences with your words' : `Unlocks after ${PRACTICE_TO_APPLY} correct answers on a word`)}
       </ul>
-      <div class="seg" role="group" aria-label="Cards to learn">
+      <div class="seg" role="group" aria-label="New cards at most">
         ${DECK_SIZES.map((n) => `<button class="seg-btn ${n === s.deckSize ? 'on' : ''}" data-act="size" data-v="${n}" aria-pressed="${n === s.deckSize}">${n}</button>`).join('')}
-        <span class="seg-note">cards to learn</span>
+        <span class="seg-note">new cards at most</span>
       </div>
       <button class="btn primary" data-act="start" data-v="full" ${fullN ? '' : 'disabled'}>
         ${fullN ? `Start session · about ${minutes(full)} min` : 'All caught up for today'}
@@ -302,13 +332,14 @@ function doneScreen() {
   const meh = tally.again + tally.wrong + tally.notyet;
   return `
     <header class="hello">
-      <p class="eyebrow">Session finished</p>
+      <p class="eyebrow">${session.timeUp ? `${MAX_MIN} minutes up` : 'Session finished'}</p>
       <h1>${good >= meh ? 'Nicely done' : 'Good practice'}</h1>
     </header>
     <section class="stats ${tiles.length <= 2 ? 'two' : tiles.length === 3 ? 'three' : ''}">
       ${tiles.map(([k, n, l]) => `<div class="stat stage-${k}"><span class="stat-n">${n}</span><span class="stat-l">${l}</span></div>`).join('')}
     </section>
-    <p class="muted">Cards move to <b>Remembered</b> after you know them on two different days. Remembered words need ${PRACTICE_TO_APPLY} right answers, then one good rewrite to become <b>Applied</b>.</p>
+    ${session.timeUp ? '<p class="muted">That’s enough for today. The rest comes first next session.</p>' : ''}
+    <p class="muted">Any word you missed comes back tomorrow, so you’re tested on it fresh. Cards move to <b>Remembered</b> after you know them on two different days. Remembered words need ${PRACTICE_TO_APPLY} right answers, then one good rewrite to become <b>Applied</b>.</p>
     <ul class="word-list">${rows}</ul>
     <div class="stack">
       <button class="btn primary" data-act="nav" data-v="today">Back to Today</button>
@@ -516,16 +547,26 @@ function startSession(mode) {
     mode, steps, i: 0, revealed: false,
     learnEnd: steps.filter((s) => s.kind === 'learn').length,
     mixed: steps.some((s) => s.kind !== 'learn'),
-    requeued: new Set(), results: new Map(),
+    requeued: new Set(), results: new Map(), spent: 0, tick: Date.now(), timeUp: false,
     tally: { knew: 0, again: 0, right: 0, wrong: 0, got: 0, notyet: 0 },
   };
   go('session');
 }
 
+// Active minutes in this session. A long gap (phone locked, app left open) counts as 2 minutes at most.
+function spentMinutes() {
+  const now = Date.now();
+  session.spent += Math.min(now - session.tick, 2 * 60000);
+  session.tick = now;
+  return session.spent / 60000;
+}
+
 function advance() {
   session.i++;
   session.revealed = false;
-  if (session.i >= session.steps.length) endSession();
+  // Hard stop at 20 minutes: whatever is left stays due and comes first next time.
+  if (session.i < session.steps.length && spentMinutes() >= MAX_MIN) session.timeUp = true;
+  if (session.timeUp || session.i >= session.steps.length) endSession();
   else render();
 }
 
@@ -544,8 +585,8 @@ function answerLearn(knew) {
   if (knew) session.tally.knew++;
   else {
     session.tally.again++;
-    // Show a missed card once more, later in the learning part of the session.
-    if (!session.requeued.has(id)) {
+    // Show a missed card once more, later in the learning part of the session (twice at most in all).
+    if (!session.requeued.has(id) && spentMinutes() < TARGET_MIN) {
       session.requeued.add(id);
       session.steps.splice(Math.min(session.i + 4, session.learnEnd), 0, { kind: 'learn', id });
       session.learnEnd++;

@@ -19,8 +19,9 @@ export function markLearn(id, knew) {
   p.recall = knew ? (p.recall || 0) + 1 : 0;
   if (p.stage === 0) p.stage = 1;
   if (p.stage === 1 && p.recall >= RECALLS_TO_REMEMBER) p.stage = 2;
-  // A card you knew waits until tomorrow; one you didn't is due again straight away.
-  p.due = knew ? addDays(1) : today();
+  // Either way the card waits until tomorrow: a missed card gets one more look later in the
+  // same session, and then you're tested on it fresh next time.
+  p.due = addDays(1);
   setProgress(id, p);
   return p;
 }
@@ -35,8 +36,8 @@ export function markPractice(id, correct) {
     p.due = addDays(correct ? (CHECK_DAYS[p.checks] ?? LATER) : 1);
   } else {
     p.prac = correct ? (p.prac || 0) + 1 : Math.max(0, (p.prac || 0) - 1);
-    // One correct answer a day counts, so the three are spread out.
-    p.due = correct ? addDays(1) : today();
+    // One answer a day counts, so the three are spread out; a miss comes back tomorrow.
+    p.due = addDays(1);
   }
   setProgress(id, p);
   return p;
@@ -55,7 +56,8 @@ export function markApply(id, gotIt) {
   return p;
 }
 
-const isDue = (p, t) => (p.due || t) <= t;
+// Due, and not already seen today (so a word never turns up again in a second session that day).
+const isDue = (p, t) => (p.due || t) <= t && p.last !== t;
 
 // Remembered words still building up correct answers, plus Applied words due a check-up.
 export function practicePool(words) {
@@ -70,8 +72,10 @@ export function practicePool(words) {
 }
 
 // Remembered words with enough correct answers to try in your own sentence.
-export const applyPool = (words) =>
-  shuffle(words.filter((w) => { const p = progressOf(w.id); return p.stage === 2 && (p.prac || 0) >= PRACTICE_TO_APPLY; }));
+export const applyPool = (words) => {
+  const t = today();
+  return shuffle(words.filter((w) => { const p = progressOf(w.id); return p.stage === 2 && (p.prac || 0) >= PRACTICE_TO_APPLY && p.last !== t; }));
+};
 
 // Three wrong options for pick-the-word: same topic and part of speech where possible, then same topic.
 export function distractors(words, w, n = 3) {
@@ -91,20 +95,15 @@ export function matchesFocus(w, { level, tags }) {
   return (level === 'all' || w.level === level) && (!tags.length || tags.includes(w.tag));
 }
 
-// Learning cards that are due come first, then new words, up to the deck size.
-export function buildDeck(words, focus, size) {
+// Learning cards due a review, whatever level or topic you're on now.
+export function dueLearning(words) {
   const t = today();
-  const pool = words.filter((w) => matchesFocus(w, focus));
-  const due = pool.filter((w) => { const p = progressOf(w.id); return p.stage === 1 && (p.due || t) <= t; });
-  const fresh = pool.filter((w) => progressOf(w.id).stage === 0).sort((a, b) => hash(a.id) - hash(b.id));
-  return [...shuffle(due), ...fresh].slice(0, size);
+  return shuffle(words.filter((w) => { const p = progressOf(w.id); return p.stage === 1 && isDue(p, t); }));
 }
 
-// Only the learning cards that are due: used by the quick five-minute mode.
-export function buildReviewDeck(words, size) {
-  const t = today();
-  return shuffle(words.filter((w) => { const p = progressOf(w.id); return p.stage === 1 && isDue(p, t); })).slice(0, size);
-}
+// Words you haven't started, in your chosen level and topics, in a stable mixed order.
+export const freshWords = (words, focus) =>
+  words.filter((w) => matchesFocus(w, focus) && progressOf(w.id).stage === 0).sort((a, b) => hash(a.id) - hash(b.id));
 
 export function deckCounts(words, focus) {
   const t = today();
@@ -113,7 +112,7 @@ export function deckCounts(words, focus) {
     if (!matchesFocus(w, focus)) continue;
     const p = progressOf(w.id);
     if (p.stage === 0) fresh++;
-    else if (p.stage === 1 && (p.due || t) <= t) due++;
+    else if (p.stage === 1 && isDue(p, t)) due++;
   }
   return { due, fresh };
 }
