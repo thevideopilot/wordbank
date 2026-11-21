@@ -5,9 +5,13 @@ export const STAGES = ['New', 'Learning', 'Remembered', 'Applied'];
 export const STAGE_KEYS = ['new', 'learning', 'remembered', 'applied'];
 const RECALLS_TO_REMEMBER = 2;
 export const PRACTICE_TO_APPLY = 3;
-// Days until each check-up once a word is Applied; after the last one it comes back monthly.
-const CHECK_DAYS = [1, 3, 7];
-const LATER = 30;
+// Days until each check-up once a word is Applied; after the last one, every LATER days.
+const CHECK_DAYS = [3, 7, 21];
+const LATER = 45;
+// Days between practice answers as they build up, so a word isn't asked every day.
+const PRACTICE_DAYS = [2, 3, 3];
+// A miss doesn't cost progress; the word just comes back in a couple of days.
+const RETRY_DAYS = 2;
 
 const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
 
@@ -31,13 +35,15 @@ export function markLearn(id, knew) {
 export function markPractice(id, correct) {
   const p = { ...progressOf(id) };
   p.last = today();
+  p.qn = (p.qn || 0) + 1;       // questions asked so far, used to vary the sentence
   if (p.stage === 3) {
-    p.checks = correct ? (p.checks || 0) + 1 : 0;
-    p.due = addDays(correct ? (CHECK_DAYS[p.checks] ?? LATER) : 1);
+    if (correct) { p.checks = (p.checks || 0) + 1; p.due = addDays(CHECK_DAYS[p.checks] ?? LATER); }
+    else { p.checks = Math.max(0, (p.checks || 0) - 1); p.due = addDays(RETRY_DAYS); }
+  } else if (correct) {
+    p.prac = (p.prac || 0) + 1;
+    p.due = addDays(PRACTICE_DAYS[p.prac - 1] ?? RETRY_DAYS);
   } else {
-    p.prac = correct ? (p.prac || 0) + 1 : Math.max(0, (p.prac || 0) - 1);
-    // One answer a day counts, so the three are spread out; a miss comes back tomorrow.
-    p.due = addDays(1);
+    p.due = addDays(RETRY_DAYS);
   }
   setProgress(id, p);
   return p;
@@ -51,6 +57,8 @@ export function markApply(id, gotIt) {
     p.stage = 3;
     p.checks = 0;
     p.due = addDays(CHECK_DAYS[0]);
+  } else {
+    p.due = addDays(RETRY_DAYS);
   }
   setProgress(id, p);
   return p;
@@ -68,13 +76,13 @@ export function practicePool(words) {
     if (p.stage === 3 && isDue(p, t)) checkups.push(w);
     else if (p.stage === 2 && (p.prac || 0) < PRACTICE_TO_APPLY && isDue(p, t)) practice.push(w);
   }
-  return { checkups: shuffle(checkups), practice: shuffle(practice) };
+  return { checkups: oldestFirst(checkups), practice: oldestFirst(practice) };
 }
 
 // Remembered words with enough correct answers to try in your own sentence.
 export const applyPool = (words) => {
   const t = today();
-  return shuffle(words.filter((w) => { const p = progressOf(w.id); return p.stage === 2 && (p.prac || 0) >= PRACTICE_TO_APPLY && p.last !== t; }));
+  return oldestFirst(words.filter((w) => { const p = progressOf(w.id); return p.stage === 2 && (p.prac || 0) >= PRACTICE_TO_APPLY && isDue(p, t); }));
 };
 
 // Three wrong options for pick-the-word: same topic and part of speech where possible, then same topic.
@@ -118,6 +126,13 @@ export function deckCounts(words, focus) {
 }
 
 export { shuffle };
+
+// Longest-waiting first (earliest due, then least recently seen), random among ties,
+// so every eligible word gets its turn instead of the same few.
+function oldestFirst(list) {
+  const key = (w) => { const p = progressOf(w.id); return `${p.due || ''}|${p.last || ''}`; };
+  return shuffle(list).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
+}
 
 export function stageCounts(words) {
   const c = [0, 0, 0, 0];

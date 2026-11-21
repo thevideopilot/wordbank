@@ -17,7 +17,7 @@ British English throughout. Your progress is stored on your device only.
 | New | You see the word on a card and tap to reveal it | You study it once |
 | Learning | The card comes back in later rounds | You know it on two separate days |
 | Remembered | It appears in fill-the-gap and pick-the-word questions, at most once a day | You get it right three times, then write one good rewrite |
-| Applied | You've used it in your own sentence | Check-ups after 1, 3 and 7 days, then monthly |
+| Applied | You've used it in your own sentence | Check-ups after 3, 7 and 21 days, then every 45 days |
 
 ## A day's session
 

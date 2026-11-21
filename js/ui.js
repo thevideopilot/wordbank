@@ -19,6 +19,20 @@ export const highlight = (text, word) => esc(text).replace(wordPattern(word), '<
 
 export const usesWord = (text, word) => wordPattern(word).test(text);
 
+// Every sentence on the card that can be turned into a gap: the gap sentence itself, then the
+// examples and model rewrite with the word blanked out (the answer is the form used there).
+export function gapVariants(w) {
+  const out = [{ gap: w.gap, answer: w.answer }];
+  for (const text of [w.everyday, w.work, w.model]) {
+    if (!text) continue;
+    const m = new RegExp(wordPattern(w.word).source, 'i').exec(text);
+    if (!m || text.includes('___')) continue;
+    const gap = text.slice(0, m.index) + '___' + text.slice(m.index + m[0].length);
+    if (!out.some((v) => v.gap === gap)) out.push({ gap, answer: m[0] });
+  }
+  return out;
+}
+
 // A gap-fill sentence with the blank shown empty, or filled with the answer.
 export function gapSentence(w, filled) {
   const [before, rest = ''] = w.gap.split('___');

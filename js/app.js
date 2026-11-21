@@ -5,7 +5,7 @@ import {
   practicePool, applyPool, distractors, shuffle, STAGES, STAGE_KEYS, PRACTICE_TO_APPLY,
 } from './srs.js';
 import { speak, canSpeak } from './speech.js';
-import { esc, cardHead, cardDetails, stagePill, gapSentence, highlight, usesWord, ICON } from './ui.js';
+import { esc, cardHead, cardDetails, stagePill, gapSentence, gapVariants, highlight, usesWord, ICON } from './ui.js';
 
 const app = document.getElementById('app');
 let words = [];
@@ -63,7 +63,12 @@ function plan(mode) {
   };
   const { checkups, practice } = practicePool(words);
   const reviews = mode === 'added' ? [] : dueLearning(words);
-  const questions = mode === 'added' ? [] : [...checkups.map((w) => ({ w, check: true })), ...practice.map((w) => ({ w, check: false }))];
+  // Alternate check-ups and practice so neither crowds the other out.
+  const questions = [];
+  if (mode !== 'added') for (let i = 0; i < Math.max(checkups.length, practice.length); i++) {
+    if (practice[i]) questions.push({ w: practice[i], check: false });
+    if (checkups[i]) questions.push({ w: checkups[i], check: true });
+  }
   const rewrites = mode === 'added' ? [] : applyPool(words);
   const pool = mode === 'added' ? justAdded().filter((w) => !store.progressOf(w.id).stage)
     : mode === 'full' ? freshWords(words, { level: s.level, tags: s.tags }) : [];
@@ -88,9 +93,13 @@ function toSteps({ learn, prac, apply }) {
   const steps = learn.map((w) => ({ kind: 'learn', id: w.id }));
   for (const { w, check } of prac) {
     // Check-ups and every other practice question make you type the word; the rest are multiple choice.
-    const typed = check || (store.progressOf(w.id).prac || 0) % 2 === 1;
+    const p = store.progressOf(w.id);
+    const typed = check || (p.prac || 0) % 2 === 1;
+    // Typed questions rotate through the card's sentences so you don't see the same one each time.
+    const vs = gapVariants(w);
+    const v = vs[(p.qn || 0) % vs.length];
     steps.push(typed
-      ? { kind: 'gap', id: w.id, check }
+      ? { kind: 'gap', id: w.id, check, gap: v.gap, answer: v.answer }
       : { kind: 'pick', id: w.id, check, options: shuffle([w.answer, ...distractors(words, w)]) });
   }
   for (const w of apply) steps.push({ kind: 'rewrite', id: w.id });
@@ -211,7 +220,10 @@ function sessionScreen() {
   const { steps, i } = session;
   const step = steps[i];
   const pct = Math.round((i / steps.length) * 100);
-  const body = { learn: learnStep, pick: pickStep, gap: gapStep, rewrite: rewriteStep }[step.kind](step, byId[step.id]);
+  const w = byId[step.id];
+  // A gap question may use another sentence from the card, with the word in the form used there.
+  const qw = step.kind === 'gap' && step.gap ? { ...w, gap: step.gap, answer: step.answer } : w;
+  const body = { learn: learnStep, pick: pickStep, gap: gapStep, rewrite: rewriteStep }[step.kind](step, qw);
   return `
     <div class="learn-top">
       <button class="icon-btn" data-act="quit" aria-label="End this session">${ICON.close}</button>
@@ -271,7 +283,7 @@ function gapStep(step, w) {
   const first = w.answer[0];
   const parts = w.answer.split(/\s+/);
   const shape = parts.length > 1 ? `${parts.length} words` : `${w.answer.length} letters`;
-  const note = step.result === 'near' ? 'Close: check the spelling.' : '';
+  const note = step.result !== 'near' ? '' : step.formOnly ? `Right word: the sentence needs “${esc(w.answer)}”.` : 'Close: check the spelling.';
   return `
     ${stepLabel(step.check ? 'Check-up' : 'Practise', 'Fill the gap')}
     <section class="q">
@@ -618,10 +630,14 @@ function distance(a, b) {
 function checkGap(typed) {
   const step = current();
   const w = byId[step.id];
-  const a = norm(typed), b = norm(w.answer);
+  const want = step.answer || w.answer;
+  const a = norm(typed), b = norm(want);
   if (!a) return;
   step.typed = typed.trim();
-  step.result = a === b ? 'right' : b.length >= 5 && distance(a, b) === 1 ? 'near' : 'wrong';
+  // The right word in a different form (e.g. "cajole" where the sentence needs "cajoled") counts as nearly.
+  const formOnly = a !== b && a === norm(w.answer);
+  step.result = a === b ? 'right' : formOnly || (b.length >= 5 && distance(a, b) === 1) ? 'near' : 'wrong';
+  step.formOnly = formOnly;
   scoreQuestion(step, step.result !== 'wrong');
 }
 
