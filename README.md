@@ -24,7 +24,7 @@ British English throughout. Your progress is stored on your device only.
 **Start session** is planned to about 15 minutes and stops at 20, however much is waiting. Reviews, practice and rewrites each get a share of the time first, new cards fill what's left (always at least 2), and anything that doesn't fit comes first next time. It runs three parts in a row:
 
 1. **Learn**: due review cards first, then new cards from the level and topics you picked (the 5 / 8 / 12 / 20 setting is the most new cards in a session). A card you miss comes back once later in the session, so you see a word twice at most.
-2. **Practise**: up to 12 questions. Check-ups for Applied words come first. Questions alternate between picking the word from four options and typing it into the gap (with the meaning and first letter as a clue). Typing accepts small spelling slips and -ize spellings.
+2. **Practise**: up to 12 questions. Check-ups for Applied words alternate with practice, longest-waiting words first. Questions alternate between picking the word from four options and typing it into the gap (with the meaning and first letter as a clue). Typed questions rotate through the card's sentences. Typing accepts small spelling slips and -ize spellings.
 3. **Apply**: up to 2 plain sentences to rewrite with a word. You compare your version with a model answer and mark yourself.
 
 **Quick 5 min** skips new cards and rewrites: just due reviews and practice questions.
