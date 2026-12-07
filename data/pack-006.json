@@ -1,0 +1,427 @@
+{
+ "added": "2026-12-07",
+ "words": [
+  {
+   "word": "Say's law",
+   "pos": "n",
+   "ipa": "/ˈseɪz ˌlɔː/",
+   "level": "intermediate",
+   "tag": "econ",
+   "meaning": "The classical claim that producing goods creates the income to buy them, so a general glut cannot last.",
+   "everyday": "Like assuming every baker who sells bread will spend the takings on something, keeping the whole market turning.",
+   "work": "Keynes attacked Say's law, arguing demand could fall short for years.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "Keynes rejected ___, saying supply does not create its own demand.",
+   "answer": "Say's law",
+   "plain": "The old view was that making things automatically creates the demand to buy them.",
+   "model": "That's Say's law.",
+   "id": "say-s-law",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "contingent convertible",
+   "pos": "n",
+   "ipa": "/kənˌtɪn.dʒənt kənˈvɜː.tə.bəl/",
+   "level": "advanced",
+   "tag": "markets",
+   "meaning": "A bank bond that converts into shares or is written off if the bank's capital falls below a set level.",
+   "everyday": "Like a loan to a friend that turns into a stake in their business if they get into trouble.",
+   "work": "Credit Suisse's contingent convertibles were wiped out before its shares.",
+   "synonyms": [
+    "CoCo bond",
+    "AT1 bond"
+   ],
+   "antonyms": [],
+   "gap": "Holders of the bank's ___ lost everything when regulators wrote them down.",
+   "answer": "contingent convertibles",
+   "plain": "These bank bonds turn into shares or vanish if the bank's capital gets too low.",
+   "model": "They are contingent convertibles.",
+   "id": "contingent-convertible",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "exigent",
+   "pos": "adj",
+   "ipa": "/ˈek.sɪ.dʒənt/",
+   "level": "intermediate",
+   "tag": "exam",
+   "meaning": "Pressing and demanding immediate attention.",
+   "everyday": "The exigent leak meant calling a plumber at midnight.",
+   "work": "Exigent security issues jump the sprint queue.",
+   "synonyms": [
+    "urgent",
+    "pressing"
+   ],
+   "antonyms": [
+    "trivial",
+    "minor"
+   ],
+   "gap": "The board met under ___ circumstances.",
+   "answer": "exigent",
+   "plain": "The situation was urgent and needed action at once.",
+   "model": "The situation was exigent.",
+   "id": "exigent",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "RoPE",
+   "pos": "n",
+   "ipa": "/rəʊp/",
+   "level": "intermediate",
+   "tag": "tech",
+   "meaning": "Rotary position embedding: encoding word position by rotating query and key vectors, so attention depends on relative distance.",
+   "everyday": "Like telling where people sit at a round table by how far round it they are from each other.",
+   "work": "Extending RoPE let the model handle contexts four times longer than in training.",
+   "synonyms": [
+    "rotary embeddings"
+   ],
+   "antonyms": [],
+   "gap": "Most open models encode word order with ___.",
+   "answer": "RoPE",
+   "plain": "The model encodes position by rotating vectors so it sees how far apart words are.",
+   "model": "The model uses RoPE.",
+   "id": "rope",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "lachrymose",
+   "pos": "adj",
+   "ipa": "/ˈlæk.rɪ.məʊs/",
+   "level": "advanced",
+   "tag": "exam",
+   "meaning": "Tearful or inclined to weep; also, sentimental enough to cause tears.",
+   "everyday": "The film's lachrymose ending had us reaching for tissues.",
+   "work": "His lachrymose farewell speech surprised the team.",
+   "synonyms": [
+    "tearful",
+    "weepy"
+   ],
+   "antonyms": [
+    "cheerful",
+    "dry-eyed"
+   ],
+   "gap": "The wedding guests grew ___ during the vows.",
+   "answer": "lachrymose",
+   "plain": "She tends to cry easily.",
+   "model": "She is lachrymose.",
+   "id": "lachrymose",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "Brooks's law",
+   "pos": "n",
+   "ipa": "/ˈbrʊks.ɪz ˌlɔː/",
+   "level": "basic",
+   "tag": "exec",
+   "meaning": "Adding people to a late software project makes it later, because of onboarding and communication costs.",
+   "everyday": "Like adding cooks to a busy kitchen and getting slower service while they learn where things are.",
+   "work": "Doubling the team in the last month proved Brooks's law.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "Hiring ten contractors in week eleven ran straight into ___.",
+   "answer": "Brooks's law",
+   "plain": "Adding more people to a late project slows it down further.",
+   "model": "That's Brooks's law.",
+   "id": "brooks-s-law",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "Henry VIII powers",
+   "pos": "n",
+   "ipa": "/ˌhen.ri ði ˈeɪtθ ˌpaʊ.əz/",
+   "level": "intermediate",
+   "tag": "politics",
+   "meaning": "Clauses in a bill letting ministers amend or repeal acts of Parliament through secondary legislation.",
+   "everyday": "Like giving the office manager power to rewrite the club constitution without a members' vote.",
+   "work": "Peers warned that the bill's Henry VIII powers sidelined Parliament.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "The bill lets ministers rewrite primary law using ___.",
+   "answer": "Henry VIII powers",
+   "plain": "The law gives ministers power to change other acts without a full parliamentary vote.",
+   "model": "The bill contains Henry VIII powers.",
+   "id": "henry-viii-powers",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "nugatory",
+   "pos": "adj",
+   "ipa": "/ˈnjuː.ɡə.tər.i/",
+   "level": "advanced",
+   "tag": "exam",
+   "meaning": "Of no value or importance; having no force.",
+   "everyday": "The parking fine was nugatory next to the repair bill.",
+   "work": "Without enforcement, the policy is nugatory.",
+   "synonyms": [
+    "trivial",
+    "worthless"
+   ],
+   "antonyms": [
+    "significant",
+    "valuable"
+   ],
+   "gap": "The court held the clause ___.",
+   "answer": "nugatory",
+   "plain": "The rule has no real effect.",
+   "model": "The rule is nugatory.",
+   "id": "nugatory",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "hedonic adjustment",
+   "pos": "n",
+   "ipa": "/hiːˈdɒn.ɪk əˈdʒʌst.mənt/",
+   "level": "advanced",
+   "tag": "econ",
+   "meaning": "Adjusting a price index for quality improvements, so a better product at the same price counts as cheaper.",
+   "everyday": "Like saying a phone at last year's price is really cheaper because it does twice as much.",
+   "work": "Hedonic adjustment means laptop prices fall in the inflation figures.",
+   "synonyms": [
+    "quality adjustment"
+   ],
+   "antonyms": [],
+   "gap": "Statisticians apply ___ when this year's laptop is faster at the same price.",
+   "answer": "hedonic adjustment",
+   "plain": "Statisticians count the price as lower because the product has improved.",
+   "model": "They apply a hedonic adjustment.",
+   "id": "hedonic-adjustment",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "payment for order flow",
+   "pos": "n",
+   "ipa": "/ˈpeɪ.mənt fər ˈɔː.də ˌfləʊ/",
+   "level": "intermediate",
+   "tag": "markets",
+   "meaning": "Market makers paying brokers to route customer trades to them, which funds commission-free trading.",
+   "everyday": "Like a restaurant paying a taxi firm to drop its passengers at the door.",
+   "work": "The app's zero-fee trading was funded by payment for order flow.",
+   "synonyms": [
+    "PFOF"
+   ],
+   "antonyms": [],
+   "gap": "Commission-free brokers often earn their money through ___.",
+   "answer": "payment for order flow",
+   "plain": "The broker is paid by trading firms to send them its customers' orders.",
+   "model": "The broker earns payment for order flow.",
+   "id": "payment-for-order-flow",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "tergiversate",
+   "pos": "v",
+   "ipa": "/ˈtɜː.dʒɪ.vəˌseɪt/",
+   "level": "advanced",
+   "tag": "exam",
+   "meaning": "To change one's position repeatedly or evasively.",
+   "everyday": "Asked about dessert, he tergiversated until the kitchen closed.",
+   "work": "The vendor tergiversated about the delivery date.",
+   "synonyms": [
+    "equivocate",
+    "vacillate"
+   ],
+   "antonyms": [
+    "commit"
+   ],
+   "gap": "The minister continued to ___ on the policy.",
+   "answer": "tergiversate",
+   "plain": "He kept changing his answer so he wouldn't have to commit.",
+   "model": "He tergiversated.",
+   "id": "tergiversate",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "linearisability",
+   "pos": "n",
+   "ipa": "/ˌlɪn.i.ə.raɪ.zəˈbɪl.ə.ti/",
+   "level": "advanced",
+   "tag": "tech",
+   "meaning": "A consistency guarantee that every operation appears to take effect instantly at one point between its start and finish, as if on a single copy.",
+   "everyday": "Like a shared bank balance where every app shows a deposit the moment it completes.",
+   "work": "We need linearisability for the lock service, not eventual consistency.",
+   "synonyms": [
+    "strong consistency"
+   ],
+   "antonyms": [
+    "eventual consistency"
+   ],
+   "gap": "Jepsen showed the database failed to provide ___ during partitions.",
+   "answer": "linearisability",
+   "plain": "Every read sees the latest write, as if there were only one copy of the data.",
+   "model": "The store offers linearisability.",
+   "id": "linearisability",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "Simpson's paradox",
+   "pos": "n",
+   "ipa": "/ˈsɪmp.sənz ˌpær.ə.dɒks/",
+   "level": "intermediate",
+   "tag": "exec",
+   "meaning": "A trend that appears in several groups reverses or disappears when the groups are combined.",
+   "everyday": "Like a hospital with better results for every type of patient yet worse results overall because it takes the sickest cases.",
+   "work": "The conversion drop was Simpson's paradox: every segment improved, but the mix shifted.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "Each region improved but the total fell, a case of ___.",
+   "answer": "Simpson's paradox",
+   "plain": "Every group got better but the overall figure got worse because the mix changed.",
+   "model": "It's Simpson's paradox.",
+   "id": "simpson-s-paradox",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "bilious",
+   "pos": "adj",
+   "ipa": "/ˈbɪl.i.əs/",
+   "level": "advanced",
+   "tag": "exam",
+   "meaning": "Bad-tempered and irritable; also, sickly in colour.",
+   "everyday": "The bilious green walls made the room gloomy.",
+   "work": "His bilious review of the proposal upset its authors.",
+   "synonyms": [
+    "irritable",
+    "peevish"
+   ],
+   "antonyms": [
+    "genial",
+    "good-natured"
+   ],
+   "gap": "The columnist was in a ___ mood.",
+   "answer": "bilious",
+   "plain": "He was in a grumpy, irritable mood.",
+   "model": "He was in a bilious mood.",
+   "id": "bilious",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "democratic peace theory",
+   "pos": "n",
+   "ipa": "/ˌdem.əˈkræt.ɪk ˈpiːs ˌθɪə.ri/",
+   "level": "intermediate",
+   "tag": "politics",
+   "meaning": "The observation that established democracies almost never go to war with one another.",
+   "everyday": "Like neighbours on the same residents' committee preferring to argue at meetings rather than come to blows.",
+   "work": "Democratic peace theory underpins much of the case for NATO enlargement.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "Supporters of ___ argue that spreading democracy reduces war.",
+   "answer": "democratic peace theory",
+   "plain": "Democracies hardly ever fight wars against each other.",
+   "model": "That's democratic peace theory.",
+   "id": "democratic-peace-theory",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "animadversion",
+   "pos": "n",
+   "ipa": "/ˌæn.ɪ.mædˈvɜː.ʃən/",
+   "level": "advanced",
+   "tag": "exam",
+   "meaning": "Severe criticism or a critical remark.",
+   "everyday": "His animadversions on modern music filled the dinner.",
+   "work": "The review contained sharp animadversions on the architecture.",
+   "synonyms": [
+    "censure",
+    "stricture"
+   ],
+   "antonyms": [
+    "praise",
+    "commendation"
+   ],
+   "gap": "The minister ignored the editor's ___.",
+   "answer": "animadversions",
+   "plain": "She made harsh critical remarks about the plan.",
+   "model": "She made animadversions on the plan.",
+   "id": "animadversion",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "Triffin dilemma",
+   "pos": "n",
+   "ipa": "/ˈtrɪf.ɪn dɪˌlem.ə/",
+   "level": "advanced",
+   "tag": "econ",
+   "meaning": "The conflict that a reserve-currency country must run deficits to supply the world with its currency, which eventually undermines confidence in it.",
+   "everyday": "Like a bank that must keep issuing notes to stay popular, until people doubt it can back them.",
+   "work": "The Triffin dilemma helped bring down the Bretton Woods system.",
+   "synonyms": [],
+   "antonyms": [],
+   "gap": "America's deficits supply the world with dollars, the heart of the ___.",
+   "answer": "Triffin dilemma",
+   "plain": "Supplying the world's reserve currency forces deficits that eventually erode trust in it.",
+   "model": "That's the Triffin dilemma.",
+   "id": "triffin-dilemma",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "vapid",
+   "pos": "adj",
+   "ipa": "/ˈvæp.ɪd/",
+   "level": "basic",
+   "tag": "exam",
+   "meaning": "Offering nothing stimulating or challenging; dull and empty.",
+   "everyday": "The talk show was full of vapid chatter.",
+   "work": "The offsite produced vapid mission statements.",
+   "synonyms": [
+    "insipid",
+    "vacuous"
+   ],
+   "antonyms": [
+    "stimulating",
+    "incisive"
+   ],
+   "gap": "The keynote was ___ and full of clichés.",
+   "answer": "vapid",
+   "plain": "The speech was empty and dull.",
+   "model": "The speech was vapid.",
+   "id": "vapid",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "Z-spread",
+   "pos": "n",
+   "ipa": "/ˈzed ˌspred/",
+   "level": "advanced",
+   "tag": "markets",
+   "meaning": "The constant spread added to every point of the government yield curve that makes a bond's discounted cash flows equal its price.",
+   "everyday": "Like a fixed surcharge added to every leg of a journey so the total matches the ticket price.",
+   "work": "The new issue priced at a Z-spread of 180 basis points.",
+   "synonyms": [
+    "zero-volatility spread"
+   ],
+   "antonyms": [],
+   "gap": "Analysts compared the bonds by their ___ over gilts.",
+   "answer": "Z-spread",
+   "plain": "This is the extra yield added across the whole curve that matches the bond's price.",
+   "model": "The bond's Z-spread is 180 basis points.",
+   "id": "z-spread",
+   "added": "2026-12-07"
+  },
+  {
+   "word": "sanctimonious",
+   "pos": "adj",
+   "ipa": "/ˌsæŋk.tɪˈməʊ.ni.əs/",
+   "level": "basic",
+   "tag": "exam",
+   "meaning": "Making a show of being morally superior.",
+   "everyday": "Her sanctimonious lecture about plastic straws grated.",
+   "work": "The sanctimonious memo on punctuality came from the latest arrival.",
+   "synonyms": [
+    "self-righteous",
+    "holier-than-thou"
+   ],
+   "antonyms": [
+    "humble",
+    "modest"
+   ],
+   "gap": "His ___ tone annoyed everyone.",
+   "answer": "sanctimonious",
+   "plain": "He acts as if he is morally better than everyone.",
+   "model": "He is sanctimonious.",
+   "id": "sanctimonious",
+   "added": "2026-12-07"
+  }
+ ]
+}
